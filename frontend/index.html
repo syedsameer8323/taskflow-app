@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Team Task Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ── AUTH SCREEN ──────────────────────────────────────────────── -->
+<div id="auth-screen" class="auth-screen">
+  <div class="auth-bg-grid"></div>
+  <div class="auth-container">
+    <div class="auth-brand">
+      <span class="brand-icon">⬡</span>
+      <h1 class="brand-name">TaskFlow</h1>
+      <p class="brand-sub">Production-grade team task management</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Sign In</button>
+        <button class="auth-tab" data-tab="signup">Sign Up</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form active">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="you@company.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required />
+        </div>
+        <div id="login-error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">
+          <span class="btn-text">Sign In</span>
+          <span class="btn-loader hidden">●●●</span>
+        </button>
+        <p class="auth-hint">Demo: admin@demo.com / admin123 &nbsp;|&nbsp; member@demo.com / member123</p>
+      </form>
+
+      <!-- Signup Form -->
+      <form id="signup-form" class="auth-form">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="signup-name" placeholder="Jane Smith" required />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="signup-email" placeholder="you@company.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="signup-password" placeholder="Min. 6 characters" required />
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="signup-role">
+            <option value="member">Member</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div id="signup-error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">
+          <span class="btn-text">Create Account</span>
+          <span class="btn-loader hidden">●●●</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ── APP SHELL ────────────────────────────────────────────────── -->
+<div id="app-shell" class="app-shell hidden">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">⬡</span>
+      <span class="brand-name">TaskFlow</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-view="dashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <a href="#" class="nav-item" data-view="projects">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Projects
+      </a>
+      <a href="#" class="nav-item" data-view="tasks">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Tasks
+      </a>
+      <a href="#" class="nav-item admin-only" data-view="team">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Team
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="sidebar-avatar">?</div>
+        <div class="user-details">
+          <span class="user-name" id="sidebar-name">—</span>
+          <span class="user-role-badge" id="sidebar-role">—</span>
+        </div>
+      </div>
+      <button class="btn-logout" id="logout-btn" title="Sign out">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Dashboard View -->
+    <div id="view-dashboard" class="view active">
+      <div class="view-header">
+        <h2 class="view-title">Dashboard</h2>
+        <span class="view-subtitle" id="dashboard-greeting">Good morning</span>
+      </div>
+
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon total">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-total">—</span>
+            <span class="stat-label">Total Tasks</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon completed">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-completed">—</span>
+            <span class="stat-label">Completed</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon in-progress">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-in-progress">—</span>
+            <span class="stat-label">In Progress</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon overdue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value" id="stat-overdue">—</span>
+            <span class="stat-label">Overdue</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">🔴 Overdue Tasks</h3>
+          </div>
+          <div id="overdue-list" class="task-mini-list">
+            <div class="empty-state">No overdue tasks 🎉</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">📋 Recent Activity</h3>
+          </div>
+          <div id="activity-list" class="activity-list">
+            <div class="empty-state">No recent activity</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project Stats (Admin only) -->
+      <div id="project-stats-section" class="panel admin-only hidden" style="margin-top:24px">
+        <div class="panel-header">
+          <h3 class="panel-title">📊 Per-Project Breakdown</h3>
+        </div>
+        <div id="project-stats-list" class="project-stats-grid"></div>
+      </div>
+    </div>
+
+    <!-- Projects View -->
+    <div id="view-projects" class="view">
+      <div class="view-header">
+        <h2 class="view-title">Projects</h2>
+        <button class="btn btn-primary admin-only" id="new-project-btn">+ New Project</button>
+      </div>
+      <div id="projects-list" class="projects-grid">
+        <div class="loading-state">Loading projects…</div>
+      </div>
+    </div>
+
+    <!-- Tasks View -->
+    <div id="view-tasks" class="view">
+      <div class="view-header">
+        <h2 class="view-title">Tasks</h2>
+        <button class="btn btn-primary admin-only" id="new-task-btn">+ New Task</button>
+      </div>
+      <div class="task-filters">
+        <select id="filter-project" class="filter-select">
+          <option value="">All Projects</option>
+        </select>
+        <select id="filter-status" class="filter-select">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="in_progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+        <select id="filter-priority" class="filter-select">
+          <option value="">All Priorities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <label class="filter-checkbox">
+          <input type="checkbox" id="filter-overdue" />
+          Overdue only
+        </label>
+      </div>
+      <div id="tasks-list" class="tasks-table-container">
+        <div class="loading-state">Loading tasks…</div>
+      </div>
+    </div>
+
+    <!-- Team View (Admin) -->
+    <div id="view-team" class="view">
+      <div class="view-header">
+        <h2 class="view-title">Team Members</h2>
+      </div>
+      <div id="team-list" class="team-grid">
+        <div class="loading-state">Loading team…</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ── MODALS ────────────────────────────────────────────────────── -->
+
+<!-- Project Modal -->
+<div id="modal-project" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-project-title">New Project</h3>
+      <button class="modal-close" data-modal="modal-project">✕</button>
+    </div>
+    <form id="form-project">
+      <input type="hidden" id="project-edit-id" />
+      <div class="form-group">
+        <label>Project Name *</label>
+        <input type="text" id="project-name" placeholder="e.g. Mobile App Redesign" required />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="project-description" placeholder="What is this project about?" rows="3"></textarea>
+      </div>
+      <div id="project-form-error" class="form-error hidden"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-modal="modal-project">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Project</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Task Modal -->
+<div id="modal-task" class="modal-overlay hidden">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="modal-task-title">New Task</h3>
+      <button class="modal-close" data-modal="modal-task">✕</button>
+    </div>
+    <form id="form-task">
+      <input type="hidden" id="task-edit-id" />
+      <div class="form-row">
+        <div class="form-group flex-2">
+          <label>Task Title *</label>
+          <input type="text" id="task-title" placeholder="e.g. Design login screen" required />
+        </div>
+        <div class="form-group flex-1">
+          <label>Priority</label>
+          <select id="task-priority">
+            <option value="low">🟢 Low</option>
+            <option value="medium" selected>🟡 Medium</option>
+            <option value="high">🔴 High</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="task-description" placeholder="Task details, acceptance criteria…" rows="3"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label>Project *</label>
+          <select id="task-project" required></select>
+        </div>
+        <div class="form-group flex-1">
+          <label>Assign To</label>
+          <select id="task-assignee">
+            <option value="">Unassigned</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group flex-1">
+          <label>Due Date</label>
+          <input type="date" id="task-due-date" />
+        </div>
+        <div class="form-group flex-1" id="task-status-group" style="display:none">
+          <label>Status</label>
+          <select id="task-status">
+            <option value="pending">Pending</option>
+            <option value="in_progress">In Progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+      </div>
+      <div id="task-form-error" class="form-error hidden"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-modal="modal-task">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Task Detail Modal -->
+<div id="modal-task-detail" class="modal-overlay hidden">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <h3 id="task-detail-title">Task Detail</h3>
+      <button class="modal-close" data-modal="modal-task-detail">✕</button>
+    </div>
+    <div id="task-detail-body"></div>
+  </div>
+</div>
+
+<!-- Add Member Modal -->
+<div id="modal-add-member" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Add Member to Project</h3>
+      <button class="modal-close" data-modal="modal-add-member">✕</button>
+    </div>
+    <form id="form-add-member">
+      <input type="hidden" id="add-member-project-id" />
+      <div class="form-group">
+        <label>Select User</label>
+        <select id="add-member-user" required></select>
+      </div>
+      <div id="add-member-error" class="form-error hidden"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-modal="modal-add-member">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Member</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div id="modal-confirm" class="modal-overlay hidden">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3>Confirm Delete</h3>
+      <button class="modal-close" data-modal="modal-confirm">✕</button>
+    </div>
+    <p id="confirm-message" style="color:var(--text-muted);margin:0 0 24px">Are you sure?</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" data-modal="modal-confirm">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirm-delete-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Member Status Update (for members) -->
+<div id="modal-status" class="modal-overlay hidden">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3>Update Task Status</h3>
+      <button class="modal-close" data-modal="modal-status">✕</button>
+    </div>
+    <input type="hidden" id="status-task-id" />
+    <div class="form-group">
+      <label>New Status</label>
+      <select id="status-select">
+        <option value="pending">Pending</option>
+        <option value="in_progress">In Progress</option>
+        <option value="completed">Completed</option>
+      </select>
+    </div>
+    <p id="status-hint" class="form-hint"></p>
+    <div id="status-error" class="form-error hidden"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" data-modal="modal-status">Cancel</button>
+      <button type="button" class="btn btn-primary" id="status-save-btn">Update</button>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/api.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
